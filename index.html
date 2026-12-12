@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Informasi Penitipan Obat WBP</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7f8;color:#173451;font-family:'DM Sans',sans-serif}
+.hidden{display:none!important}
+button,input,select{font:inherit}
+
+/* LOGIN */
+.login-page{
+ min-height:100vh;padding:35px 4%;
+ display:grid;grid-template-columns:1.3fr .7fr;gap:4%;
+ background:linear-gradient(120deg,#edf8f6,#f7fafb)
+}
+.intro{display:flex;flex-direction:column;min-height:90vh}
+.brand{display:flex;align-items:center;gap:14px;font-size:14px;letter-spacing:1px}
+.brand-icon{
+ width:48px;height:48px;border-radius:14px;background:#153250;
+ color:white;display:grid;place-items:center;font-size:27px
+}
+.intro-copy{margin-top:48px;max-width:690px}
+.intro-copy small{color:#12999b;font-weight:800;letter-spacing:2px}
+.intro-copy h1{
+ font:800 clamp(34px,4vw,49px)/1.15 Manrope,sans-serif;
+ letter-spacing:-2px;margin:20px 0
+}
+.intro-copy em{color:#15999b;font-style:normal}
+.intro-copy p{color:#637b95;line-height:1.8;max-width:550px}
+.login-image{
+ width:100%;height:390px;object-fit:contain;
+ margin:auto 0 10px;mix-blend-mode:multiply
+}
+.intro footer{border-top:1px solid #dce9e9;padding-top:20px;color:#70879a;font-size:11px}
+.login-side{display:grid;place-items:center}
+.login-card{
+ width:min(100%,440px);padding:46px;background:white;
+ border:1px solid #e7eef0;border-radius:27px;
+ box-shadow:0 22px 60px #183a4c16
+}
+.plus{
+ width:57px;height:57px;border-radius:17px;
+ background:#e9f7f5;color:#15999b;
+ display:grid;place-items:center;font-size:30px;margin-bottom:29px
+}
+.login-card h2{font:800 28px Manrope;margin:0 0 7px}
+.login-card p{font-size:13px;color:#71849a;margin:0 0 35px}
+.login-card label{display:block;font-size:12px;font-weight:800;margin:20px 0 9px}
+.login-card input{
+ height:51px;width:100%;border:1px solid #d6e2e8;
+ border-radius:10px;padding:0 13px;outline:none
+}
+.login-card input:focus{border-color:#15999b}
+.password-box{position:relative}
+.password-box button{
+ position:absolute;right:8px;top:7px;border:0;
+ background:none;color:#71849a;cursor:pointer;padding:10px
+}
+.primary{
+ height:54px;width:100%;border:0;border-radius:11px;
+ background:#153250;color:white;font-weight:800;
+ letter-spacing:2px;margin-top:32px;cursor:pointer
+}
+.error{color:#bd4c4c;font-size:12px;margin-top:12px;min-height:18px}
+
+/* DASHBOARD */
+.layout{min-height:100vh;display:grid;grid-template-columns:245px 1fr}
+.sidebar{
+ background:white;border-right:1px solid #e5edf0;
+ padding:24px 16px;display:flex;flex-direction:column
+}
+.side-brand{display:flex;align-items:center;gap:10px;padding:0 5px 35px}
+.side-brand .brand-icon{width:41px;height:41px;font-size:23px}
+.side-brand strong{font:800 13px Manrope;display:block}
+.side-brand small{font-size:9px;color:#8293a2}
+.nav-label{font-size:9px;letter-spacing:2px;color:#9aabb8;padding:0 12px 12px}
+.sidebar nav{display:grid;gap:6px}
+.nav{
+ border:0;background:transparent;text-align:left;padding:13px 12px;
+ border-radius:10px;color:#6f8294;font-weight:700;
+ font-size:12px;cursor:pointer
+}
+.nav.active,.nav:hover{background:#eaf6f5;color:#138f92}
+.side-bottom{margin-top:auto}
+.profile{
+ display:flex;align-items:center;gap:10px;
+ border-top:1px solid #e5edf0;padding:13px 5px
+}
+.profile span{
+ width:36px;height:36px;border-radius:50%;
+ background:#dff1ef;color:#168f91;display:grid;place-items:center;font-weight:800
+}
+.profile b,.profile small{display:block}
+.profile b{font-size:11px}
+.profile small{font-size:10px;color:#8b9aaa}
+.logout{border:0;background:none;color:#a35d5d;padding:10px 5px;cursor:pointer}
+
+.main{padding:0 30px;min-width:0}
+.topbar{
+ height:82px;display:flex;align-items:center;
+ justify-content:space-between;border-bottom:1px solid #e5edf0;margin-bottom:24px
+}
+.topbar small{font-size:9px;color:#15999b;font-weight:800;letter-spacing:2px}
+.topbar h2{font:800 21px Manrope;margin:4px 0}
+.top-actions{display:flex;align-items:center;gap:12px}
+.connection{font-size:10px;color:#8595a3}
+.connection.ok{color:#218966}
+.connection.bad{color:#bd5b54}
+.top-actions button{
+ border:1px solid #dce7eb;background:white;border-radius:9px;
+ padding:10px 13px;color:#23445f;font-size:11px;font-weight:800;cursor:pointer
+}
+
+/* BANNER */
+.hero{
+ height:250px;position:relative;overflow:hidden;border-radius:16px;
+ background:linear-gradient(110deg,#123453,#287b94)
+}
+.hero img{width:100%;height:100%;object-fit:cover}
+.hero:after{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(90deg,#102f50df,#153b5b9c 55%,transparent)
+}
+.hero-text{position:absolute;z-index:1;left:32px;top:35px;max-width:450px;color:white}
+.hero-text small{color:#a8eeee;letter-spacing:2px;font-weight:800}
+.hero-text h1{font:800 27px Manrope;margin:13px 0}
+.hero-text p{font-size:12px;line-height:1.7;color:#e4f0f4}
+
+/* CONTENT */
+.section-title{
+ display:flex;align-items:end;justify-content:space-between;margin:26px 0 14px
+}
+.section-title h3,.panel h3{font:800 16px Manrope;margin:0 0 5px}
+.section-title p,.panel p{font-size:11px;color:#8a9aaa;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.stats article{
+ background:white;border:1px solid #e5edf0;border-radius:12px;
+ padding:17px;min-height:120px
+}
+.stats span{font-size:10px;color:#73879a;font-weight:700;display:block}
+.stats b{font:800 25px Manrope;display:block;margin:8px 0}
+.stats small{font-size:9px;color:#9aa8b5}
+.charts{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:15px}
+.panel{
+ background:white;border:1px solid #e5edf0;border-radius:13px;
+ padding:18px;min-width:0
+}
+.chart{height:220px;position:relative;margin-top:15px}
+.table-panel{margin-top:15px}
+.table-heading{display:flex;justify-content:space-between;margin-bottom:13px}
+.link-button{border:0;background:none;color:#15999b;font-weight:800;font-size:11px;cursor:pointer}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}
+th{text-align:left;background:#f8fafb;color:#8b9aa8;font-size:9px;padding:12px}
+td{padding:12px;border-bottom:1px solid #edf1f3;color:#526b80}
+.empty{text-align:center;color:#9aa8b5;padding:24px}
+.pill{padding:5px 9px;border-radius:20px;font-size:9px;font-weight:800}
+.accepted{background:#e8f6ef;color:#20865f}
+.waiting{background:#fff4df;color:#a87925}
+.rejected{background:#fff0ee;color:#bd5b54}
+.filters{display:flex;gap:10px;margin:15px 0}
+.filters input,.filters select{
+ background:white;border:1px solid #e5edf0;border-radius:9px;
+ padding:11px 13px;font-size:11px
+}
+.app-footer{
+ border-top:1px solid #e5edf0;padding:18px 0 24px;margin-top:24px;
+ color:#9aa8b5;font-size:10px
+}
+
+@media(max-width:950px){
+ .login-page{grid-template-columns:1fr;padding:22px}
+ .intro{min-height:auto}.intro-copy{margin-top:32px}
+ .login-image{height:250px}
+ .layout{grid-template-columns:75px 1fr}
+ .sidebar{padding:18px 8px}
+ .side-brand{justify-content:center}
+ .side-brand div,.nav-label{display:none}
+ .nav{text-align:center;font-size:0;padding:13px 0}
+ .profile{justify-content:center}
+ .profile div,.logout{display:none}
+ .main{padding:0 16px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+ .login-card{padding:30px 24px}
+ .layout{display:block}
+ .sidebar{min-height:0;position:sticky;top:0;z-index:5;padding:8px}
+ .side-brand{padding:0;margin-right:8px}
+ .side-brand div{display:block}
+ .sidebar nav{display:flex;justify-content:flex-end;flex:1}
+ .nav{display:none}
+ .nav.active{display:block;font-size:0;padding:10px}
+ .main{padding:0 12px}
+ .connection{display:none}
+ .hero{height:220px}
+ .hero-text{left:18px;top:23px}
+ .hero-text h1{font-size:22px}
+ .charts{grid-template-columns:1fr}
+ .stats{gap:8px}
+ .stats article{padding:13px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- HALAMAN LOGIN -->
+<main id="loginPage" class="login-page">
+ <section class="intro">
+  <div class="brand">
+   <b class="brand-icon">✚</b>
+   <strong>KLINIK LAPAS KELAS II A WATAMPONE</strong>
+  </div>
+
+  <div class="intro-copy">
+   <small>— PELAYANAN KESEHATAN YANG TERTIB</small>
+   <h1>Penitipan obat yang <em>terkelola dengan baik.</em></h1>
+   <p>Ruang layanan yang mendukung koordinasi petugas klinik dan proses penyerahan obat secara tertib, aman, dan humanis.</p>
+  </div>
+
+  <!-- Simpan gambar login sebagai assets/login-illustration.png -->
+  <img class="login-image" src="assets/login-illustration.png" alt="Ilustrasi layanan klinik">
+
+  <footer>● &nbsp; Akses khusus petugas klinik</footer>
+ </section>
+
+ <section class="login-side">
+  <form id="loginForm" class="login-card">
+   <div class="plus">✚</div>
+   <h2>Selamat Datang</h2>
+   <p>Sistem Informasi Penitipan Obat WBP</p>
+
+   <label>Username</label>
+   <input id="username" autocomplete="username" required>
+
+   <label>Password</label>
+   <div class="password-box">
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button type="button" id="togglePass">◉</button>
+   </div>
+
+   <button class="primary" type="submit">MASUK　→</button>
+   <div id="loginError" class="error"></div>
+  </form>
+ </section>
+</main>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="layout hidden">
+
+ <aside class="sidebar">
+  <div class="side-brand">
+   <b class="brand-icon">✚</b>
+   <div>
+    <strong>KLINIK LAPAS</strong>
+    <small>KELAS II A WATAMPONE</small>
+   </div>
+  </div>
+
+  <small class="nav-label">MENU UTAMA</small>
+
+  <nav>
+   <button class="nav active" data-view="home">▦　Dashboard</button>
+   <button class="nav" data-view="deposits">▤　Data Penitipan</button>
+   <button class="nav" data-view="medicines">✚　Data Obat</button>
+   <button class="nav" data-view="checks">✓　Pemeriksaan</button>
+   <button class="nav" data-view="reports">▥　Laporan</button>
+  </nav>
+
+  <div class="side-bottom">
+   <div class="profile">
+    <span>PK</span>
+    <div><b>Petugas Klinik</b><small>Pengguna sistem</small></div>
+   </div>
+   <button class="logout" id="logout">↪　Keluar</button>
+  </div>
+ </aside>
+
+ <section class="main">
+  <header class="topbar">
+   <div>
+    <small>SISTEM INFORMASI</small>
+    <h2 id="viewTitle">Dashboard</h2>
+   </div>
+   <div class="top-actions">
+    <span id="connection" class="connection">● Belum tersambung</span>
+    <button id="refresh">↻ Sinkronkan</button>
+   </div>
+  </header>
+
+  <!-- DASHBOARD UTAMA -->
+  <section id="homeView" class="view">
+   <div class="hero">
+    <!-- Simpan gambar klinik sebagai assets/dashboard-banner.png -->
+    <img src="assets/dashboard-banner.png" alt="Klinik Lapas">
+    <div class="hero-text">
+     <small>LAYANAN KLINIK LAPAS</small>
+     <h1>Pengelolaan Penitipan Obat</h1>
+     <p>Pantau pencatatan, pemeriksaan, dan status penitipan obat WBP dalam satu dashboard.</p>
+    </div>
+   </div>
+
+   <div class="section-title">
+    <div><h3>Ringkasan Penitipan</h3><p>Ikhtisar data dari Google Sheets.</p></div>
+    <small id="updated">Belum disinkronkan</small>
+   </div>
+
+   <div class="stats">
+    <article><span>Total Penitipan</span><b id="total">0</b><small>Seluruh data penitipan</small></article>
+    <article><span>Diterima</span><b id="accepted">0</b><small>Status diterima</small></article>
+    <article><span>Menunggu Pemeriksaan</span><b id="waiting">0</b><small>Perlu ditindaklanjuti</small></article>
+    <article><span>Ditolak</span><b id="rejected">0</b><small>Status ditolak</small></article>
+   </div>
+
+   <div class="charts">
+    <article class="panel">
+     <h3>Tren Penitipan</h3><p>Jumlah penitipan per bulan</p>
+     <div class="chart"><canvas id="monthlyChart"></canvas></div>
+    </article>
+    <article class="panel">
+     <h3>Distribusi Status</h3><p>Komposisi status penitipan</p>
+     <div class="chart"><canvas id="statusChart"></canvas></div>
+    </article>
+   </div>
+
+   <article class="panel table-panel">
+    <div class="table-heading">
+     <div><h3>Penitipan Terbaru</h3><p>Diurutkan berdasarkan tanggal terbaru</p></div>
+     <button class="link-button" data-goto="deposits">Lihat semua →</button>
+    </div>
+    <div class="scroll">
+     <table>
+      <thead><tr><th>Tanggal</th><th>WBP</th><th>Pembawa Obat</th><th>Status</th></tr></thead>
+      <tbody id="recentRows"><tr><td colspan="4" class="empty">Menunggu data...</td></tr></tbody>
+     </table>
+    </div>
+   </article>
+  </section>
+
+  <!-- DATA PENITIPAN -->
+  <section id="depositsView" class="view hidden">
+   <div class="section-title">
+    <div><h3>Data Penitipan</h3><p>Daftar penitipan obat dari spreadsheet.</p></div>
+   </div>
+   <div class="filters">
+    <input id="searchDeposit" placeholder="Cari WBP, tanggal, atau status">
+    <select id="filterStatus">
+     <option value="">Semua status</option>
+     <option>Diterima</option><option>Menunggu</option><option>Ditolak</option>
+    </select>
+   </div>
+   <article class="panel scroll">
+    <table>
+     <thead><tr><th>ID</th><th>Tanggal</th><th>WBP</th><th>Pembawa</th><th>Status</th></tr></thead>
+     <tbody id="depositRows"></tbody>
+    </table>
+   </article>
+  </section>
+
+  <!-- DATA OBAT -->
+  <section id="medicinesView" class="view hidden">
+   <div class="section-title"><div><h3>Data Obat</h3><p>Daftar obat dari spreadsheet.</p></div></div>
+   <article class="panel scroll">
+    <table>
+     <thead><tr><th>ID Obat</th><th>Nama Obat</th><th>Jenis</th><th>Satuan</th></tr></thead>
+     <tbody id="medicineRows"></tbody>
+    </table>
+   </article>
+  </section>
+
+  <!-- PEMERIKSAAN -->
+  <section id="checksView" class="view hidden">
+   <div class="section-title"><div><h3>Pemeriksaan</h3><p>Catatan pemeriksaan penitipan obat.</p></div></div>
+   <article class="panel scroll">
+    <table>
+     <thead><tr><th>ID Pemeriksaan</th><th>ID Penitipan</th><th>Tanggal</th><th>Hasil</th><th>Catatan</th></tr></thead>
+     <tbody id="checkRows"></tbody>
+    </table>
+   </article>
+  </section>
+
+  <!-- LAPORAN -->
+  <section id="reportsView" class="view hidden">
+   <div class="section-title"><div><h3>Laporan Ringkas</h3><p>Rekap status penitipan.</p></div></div>
+   <div class="stats">
+    <article><span>Total</span><b id="rTotal">0</b></article>
+    <article><span>Diterima</span><b id="rAccepted">0</b></article>
+    <article><span>Menunggu</span><b id="rWaiting">0</b></article>
+    <article><span>Ditolak</span><b id="rRejected">0</b></article>
+   </div>
+   <article class="panel" style="margin-top:15px">
+    <h3>Status Koneksi Data</h3>
+    <p id="dataMessage">Belum ada proses sinkronisasi.</p>
+   </article>
+  </section>
+
+  <footer class="app-footer">Sistem Informasi Penitipan Obat WBP · Klinik Lapas Kelas II A Watampone</footer>
+ </section>
+</div>
+
+<script>
+// ============================================
+// PENGATURAN GOOGLE SHEETS DAN LOGIN
+// ============================================
+
+const SHEET_ID = "1lu_pGIQmLlKD1MfcZ-LrPKLMDRemwSVjFBrrf9buq4U";
+
+const LOGIN_USER = "Petugas Klinik";
+const LOGIN_PASS = "Kliniklapas24";
+
+let deposits = [];
+let medicines = [];
+let checks = [];
+let monthlyChart, statusChart;
+
+const $ = id => document.getElementById(id);
+
+function key(value) {
+ return String(value ?? "").toLowerCase().replace(/[^a-z0-9]/g,"");
+}
+
+function getValue(row, names) {
+ const found = Object.keys(row).find(k => names.map(key).includes(key(k)));
+ return found ? row[found] : "";
+}
+
+function parseGViz(text) {
+ const start = text.indexOf("{");
+ const end = text.lastIndexOf("}");
+ const json = JSON.parse(text.slice(start,end+1));
+
+ if(json.status === "error") {
+  throw new Error("Google Sheets tidak dapat dibaca.");
+ }
+
+ const headers = json.table.cols.map((c,i)=>c.label || c.id || "Kolom "+(i+1));
+
+ return json.table.rows.map(row => {
+  const result = {};
+  (row.c || []).forEach((cell,i)=>{
+   result[headers[i]] = cell ? (cell.f ?? cell.v ?? "") : "";
+  });
+  return result;
+ }).filter(row => Object.values(row).some(v=>v!==""));
+}
+
+async function readSheet(tabName) {
+ const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tabName)}&headers=1`;
+
+ const response = await fetch(url);
+ if(!response.ok) throw new Error("Gagal membaca tab "+tabName);
+
+ return parseGViz(await response.text());
+}
+
+function getStatus(row) {
+ const value = key(getValue(row,["status_penitipan","status"]));
+
+ if(value.includes("tolak") || value.includes("reject")) return "Ditolak";
+ if(value.includes("terima") || value.includes("accept")) return "Diterima";
+
+ return "Menunggu";
+}
+
+function getDate(row) {
+ return getValue(row,["tanggal_penitipan","tanggal","tgl_penitipan"]);
+}
+
+function toDate(value) {
+ if(!value) return null;
+
+ let date = new Date(value);
+ if(!isNaN(date)) return date;
+
+ const match = String(value).match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+ if(match) return new Date(+match[3],+match[2]-1,+match[1]);
+
+ return null;
+}
+
+function dateFormat(value) {
+ const date = toDate(value);
+ return date ? date.toLocaleDateString("id-ID") : value || "—";
+}
+
+function statusBadge(value) {
+ const css = value==="Diterima" ? "accepted" : value==="Ditolak" ? "rejected" : "waiting";
+ return `<span class="pill ${css}">${value}</span>`;
+}
+
+function drawTables() {
+ const sorted = [...deposits].sort((a,b)=>
+  (toDate(getDate(b))?.getTime() || 0) -
+  (toDate(getDate(a))?.getTime() || 0)
+ );
+
+ $("recentRows").innerHTML = sorted.slice(0,6).map(row=>`
+  <tr>
+   <td>${dateFormat(getDate(row))}</td>
+   <td>${getValue(row,["nama_wbp","wbp","nama"]) || "—"}</td>
+   <td>${getValue(row,["nama_pembawa","nama_pembawa_obat","pembawa"]) || "—"}</td>
+   <td>${statusBadge(getStatus(row))}</td>
+  </tr>
+ `).join("") || '<tr><td colspan="4" class="empty">Belum ada data.</td></tr>';
+
+ $("depositRows").innerHTML = sorted.map(row=>`
+  <tr>
+   <td>${getValue(row,["id_penitipan","id"])}</td>
+   <td>${dateFormat(getDate(row))}</td>
+   <td>${getValue(row,["nama_wbp","wbp","nama"])}</td>
+   <td>${getValue(row,["nama_pembawa","nama_pembawa_obat","pembawa"])}</td>
+   <td>${statusBadge(getStatus(row))}</td>
+  </tr>
+ `).join("") || '<tr><td colspan="5" class="empty">Belum ada data.</td></tr>';
+
+ $("medicineRows").innerHTML = medicines.map(row=>`
+  <tr>
+   <td>${getValue(row,["id_obat","id"])}</td>
+   <td>${getValue(row,["nama_obat","nama"])}</td>
+   <td>${getValue(row,["jenis_obat","jenis"])}</td>
+   <td>${getValue(row,["satuan","unit"])}</td>
+  </tr>
+ `).join("") || '<tr><td colspan="4" class="empty">Belum ada data.</td></tr>';
+
+ $("checkRows").innerHTML = checks.map(row=>`
+  <tr>
+   <td>${getValue(row,["id_pemeriksaan","id"])}</td>
+   <td>${getValue(row,["id_penitipan"])}</td>
+   <td>${dateFormat(getValue(row,["tanggal_pemeriksaan","tanggal"]))}</td>
+   <td>${getValue(row,["hasil_pemeriksaan","hasil"])}</td>
+   <td>${getValue(row,["catatan","keterangan"])}</td>
+  </tr>
+ `).join("") || '<tr><td colspan="5" class="empty">Belum ada data.</td></tr>';
+}
+
+function updateDashboard() {
+ const total = deposits.length;
+ const accepted = deposits.filter(r=>getStatus(r)==="Diterima").length;
+ const rejected = deposits.filter(r=>getStatus(r)==="Ditolak").length;
+ const waiting = total-accepted-rejected;
+
+ const values = {
+  total,accepted,rejected,waiting,
+  rTotal:total,rAccepted:accepted,rRejected:rejected,rWaiting:waiting
+ };
+
+ Object.entries(values).forEach(([id,value])=>$(id).textContent=value);
+
+ drawTables();
+
+ const monthly = Array(12).fill(0);
+ deposits.forEach(row=>{
+  const date = toDate(getDate(row));
+  if(date) monthly[date.getMonth()]++;
+ });
+
+ if(monthlyChart) monthlyChart.destroy();
+ if(statusChart) statusChart.destroy();
+
+ monthlyChart = new Chart($("monthlyChart"),{
+  type:"bar",
+  data:{
+   labels:["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"],
+   datasets:[{
+    data:monthly,
+    backgroundColor:"#19999b",
+    borderRadius:6
+   }]
+  },
+  options:{
+   responsive:true,
+   maintainAspectRatio:false,
+   plugins:{legend:{display:false}},
+   scales:{y:{beginAtZero:true,ticks:{precision:0}}}
+  }
+ });
+
+ statusChart = new Chart($("statusChart"),{
+  type:"doughnut",
+  data:{
+   labels:["Diterima","Menunggu","Ditolak"],
+   datasets:[{
+    data:[accepted,waiting,rejected],
+    backgroundColor:["#269b78","#e7b34f","#d56c62"],
+    borderWidth:0
+   }]
+  },
+  options:{
+   responsive:true,
+   maintainAspectRatio:false,
+   cutout:"68%"
+  }
+ });
+}
+
+// ============================================
+// SINKRONISASI GOOGLE SHEETS
+// ============================================
+
+async function syncData() {
+ const connection = $("connection");
+ connection.textContent = "● Menghubungkan...";
+ connection.className = "connection";
+
+ try {
+  const result = await Promise.all([
+   readSheet("Penitipan"),
+   readSheet("Obat"),
+   readSheet("Pemeriksaan")
+  ]);
+
+  [deposits,medicines,checks] = result;
+
+  updateDashboard();
+
+  connection.textContent = "● Terhubung ke Google Sheets";
+  connection.className = "connection ok";
+
+  $("updated").textContent = "Diperbarui "+new Date().toLocaleTimeString("id-ID");
+  $("dataMessage").textContent = "Sinkronisasi berhasil.";
+
+ } catch(error) {
+  connection.textContent = "● Koneksi gagal";
+  connection.className = "connection bad";
+
+  $("dataMessage").textContent =
+   error.message + " Pastikan spreadsheet dapat dibaca dan nama tab sudah sesuai.";
+ }
+}
+
+// ============================================
+// LOGIN DAN LOGOUT
+// ============================================
+
+$("loginForm").addEventListener("submit",function(event){
+ event.preventDefault();
+
+ if(
+  $("username").value.trim() === LOGIN_USER &&
+  $("password").value === LOGIN_PASS
+ ){
+  sessionStorage.setItem("klinikLogin","1");
+  $("loginPage").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  syncData();
+ }else{
+  $("loginError").textContent = "Username atau password tidak sesuai.";
+ }
+});
+
+$("togglePass").onclick = function(){
+ const input = $("password");
+ input.type = input.type==="password" ? "text" : "password";
+};
+
+$("logout").onclick = function(){
+ sessionStorage.removeItem("klinikLogin");
+ $("dashboard").classList.add("hidden");
+ $("loginPage").classList.remove("hidden");
+ $("loginForm").reset();
+ $("loginError").textContent = "";
+};
+
+// ============================================
+// NAVIGASI MENU
+// ============================================
+
+function showView(view) {
+ ["home","deposits","medicines","checks","reports"].forEach(name=>{
+  $(name+"View").classList.toggle("hidden",name!==view);
+ });
+
+ document.querySelectorAll(".nav").forEach(button=>{
+  button.classList.toggle("active",button.dataset.view===view);
+ });
+
+ const titles = {
+  home:"Dashboard",
+  deposits:"Data Penitipan",
+  medicines:"Data Obat",
+  checks:"Pemeriksaan",
+  reports:"Laporan"
+ };
+
+ $("viewTitle").textContent = titles[view];
+}
+
+document.querySelectorAll(".nav").forEach(button=>{
+ button.onclick = ()=>showView(button.dataset.view);
+});
+
+document.querySelectorAll("[data-goto]").forEach(button=>{
+ button.onclick = ()=>showView(button.dataset.goto);
+});
+
+$("refresh").onclick = syncData;
+
+// PENCARIAN DAN FILTER
+function filterDeposits() {
+ const search = key($("searchDeposit").value);
+ const selected = key($("filterStatus").value);
+
+ document.querySelectorAll("#depositRows tr").forEach(row=>{
+  const content = key(row.innerText);
+  row.style.display =
+   (!search || content.includes(search)) &&
+   (!selected || content.includes(selected)) ? "" : "none";
+ });
+}
+
+$("searchDeposit").addEventListener("input",filterDeposits);
+$("filterStatus").addEventListener("change",filterDeposits);
+
+// CEK SESI LOGIN
+if(sessionStorage.getItem("klinikLogin")==="1"){
+ $("loginPage").classList.add("hidden");
+ $("dashboard").classList.remove("hidden");
+ syncData();
+}
+</script>
+
+</body>
+</html>
